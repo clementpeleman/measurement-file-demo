@@ -24,9 +24,13 @@ class Analysis:
     `summary` has one row per measurement and the columns
     Count, Missing, Minimum, Maximum and Mean. Missing values are left
     out of Count, Minimum, Maximum and Mean, never read as zero.
+
+    `series` has one column per measurement, indexed by the time of each
+    reading: the data for a chart over time.
     """
 
     summary: pd.DataFrame
+    series: pd.DataFrame
 
 
 def analyse(content: bytes) -> Analysis:
@@ -49,16 +53,19 @@ def analyse(content: bytes) -> Analysis:
             f"A measurement file needs a column called '{TIMESTAMP_COLUMN}' "
             "with the time of each reading."
         )
-    measurements = readings.drop(columns=TIMESTAMP_COLUMN)
+    timestamp_column = readings.pop(TIMESTAMP_COLUMN)
+    measurements = readings
     if measurements.columns.empty:
         raise MeasurementFileError(
             "The file has no measurement columns. Next to the "
             f"'{TIMESTAMP_COLUMN}' column, add one column per measurement."
         )
-    if readings.empty:
+    if measurements.empty:
         raise MeasurementFileError(
             "The file has a header row but no readings below it."
         )
+
+    timestamps = _read_timestamps(timestamp_column)
 
     for column in measurements.columns:
         if not pd.api.types.is_numeric_dtype(measurements[column]):
@@ -77,7 +84,9 @@ def analyse(content: bytes) -> Analysis:
         }
     )
     summary.index.name = "Measurement"
-    return Analysis(summary=summary)
+
+    series = measurements.set_index(timestamps)
+    return Analysis(summary=summary, series=series)
 
 
 def _read_csv(content: bytes) -> pd.DataFrame:
@@ -115,3 +124,30 @@ def _uses_semicolons(content: bytes) -> bool:
     return len(fields) > 1 and (
         TIMESTAMP_COLUMN.encode() in fields or header.count(b";") > header.count(b",")
     )
+
+
+def _read_timestamps(column: pd.Series) -> pd.Series:
+    """Read the timestamp column as dates and times, or explain which one is wrong."""
+    try:
+        timestamps = pd.to_datetime(column, format="ISO8601", errors="coerce")
+    except ValueError:
+        # pandas refuses a column that mixes time zones, even with errors="coerce".
+        raise MeasurementFileError(
+            "The timestamps could not be read as dates and times. Check that "
+            "every timestamp uses the same time zone, like 2026-01-01T13:00."
+        ) from None
+
+    unreadable = timestamps.isna().to_numpy()
+    if unreadable.any():
+        position = int(unreadable.argmax())
+        value = column.iloc[position]
+        if pd.isna(value) or not str(value).strip():
+            raise MeasurementFileError(
+                f"Reading {position + 1} has no timestamp. "
+                "Give every reading a date and time, like 2026-01-01T13:00."
+            )
+        raise MeasurementFileError(
+            f"The timestamp '{value}' of reading {position + 1} is not a date and "
+            "time. Write each timestamp like 2026-01-01T13:00."
+        )
+    return timestamps

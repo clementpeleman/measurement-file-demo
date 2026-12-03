@@ -8,6 +8,7 @@ Command line usage:
 import math
 import random
 import sys
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -49,19 +50,22 @@ def semicolon_file(seed: int = DEFAULT_SEED, rows: int = DEFAULT_ROWS) -> bytes:
     return _render(table, separator=";")
 
 
+SAMPLES: dict[str, Callable[..., bytes]] = {
+    "valid.csv": valid_measurement_file,
+    "missing-values.csv": missing_values_file,
+    "broken.csv": broken_file,
+    "semicolon.csv": semicolon_file,
+}
+"""Every sample file by its file name. Each generator takes an optional seed."""
+
+
 def write_samples(folder: Path, seed: int = DEFAULT_SEED) -> list[Path]:
     """Write the sample files to a folder and return their paths."""
     folder.mkdir(parents=True, exist_ok=True)
-    samples = {
-        "valid.csv": valid_measurement_file(seed),
-        "missing-values.csv": missing_values_file(seed),
-        "broken.csv": broken_file(seed),
-        "semicolon.csv": semicolon_file(seed),
-    }
     paths = []
-    for name, content in samples.items():
+    for name, generate in SAMPLES.items():
         path = folder / name
-        path.write_bytes(content)
+        path.write_bytes(generate(seed))
         paths.append(path)
     return paths
 

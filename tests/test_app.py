@@ -14,6 +14,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from measurements.sample_data import (
+    SAMPLES,
     broken_file,
     missing_values_file,
     semicolon_file,
@@ -47,8 +48,18 @@ def open_app() -> AppTest:
 
 def upload(at: AppTest, content: bytes) -> AppTest:
     at.file_uploader[0].upload("readings.csv", content, "text/csv").run()
-    assert not at.exception, f"The app raised a technical error: {at.exception}"
+    assert_no_technical_error(at)
     return at
+
+
+def choose_sample(at: AppTest, name: str) -> AppTest:
+    at.selectbox[0].select(name).run()
+    assert_no_technical_error(at)
+    return at
+
+
+def assert_no_technical_error(at: AppTest) -> None:
+    assert not at.exception, f"The app raised a technical error: {at.exception}"
 
 
 def shown_summary(at: AppTest) -> pd.DataFrame:
@@ -56,10 +67,25 @@ def shown_summary(at: AppTest) -> pd.DataFrame:
     return at.dataframe[0].value
 
 
+def shows_chart(at: AppTest) -> bool:
+    # st.line_chart renders as a Vega-Lite chart; AppTest has no named accessor for it.
+    return bool(at.get("vega_lite_chart"))
+
+
 def shown_error(at: AppTest) -> str:
     assert at.error, "The page shows no error message."
     assert not at.dataframe, "The page shows a summary next to the error message."
+    assert not shows_chart(at), "The page shows a chart next to the error message."
     return at.error[0].value
+
+
+def what_the_page_shows(at: AppTest) -> dict:
+    """The summary, error messages and chart on the page, to compare two pages."""
+    return {
+        "summary": at.dataframe[0].value.to_dict() if at.dataframe else None,
+        "errors": [error.value for error in at.error],
+        "chart": shows_chart(at),
+    }
 
 
 def test_valid_file_shows_summary_per_measurement():
@@ -79,6 +105,12 @@ def test_valid_file_shows_summary_per_measurement():
         "Maximum": 1020.0,
         "Mean": 1010.0,
     }, "The summary for pressure is wrong."
+
+
+def test_valid_file_shows_a_chart_over_time():
+    at = upload(open_app(), THREE_READINGS)
+
+    assert shows_chart(at), "The page shows no chart of the measurements over time."
 
 
 def test_missing_values_count_as_missing_not_as_zero():
@@ -154,6 +186,28 @@ def test_text_in_a_measurement_column_names_the_column():
         ),
         pytest.param(
             b"timestamp,temperature\n", "no readings", id="header without readings"
+        ),
+        pytest.param(
+            b"timestamp,temperature\n2026-01-01T00:00,20.0\nyesterday,21.0\n",
+            "'yesterday'",
+            id="timestamp that is not a date and time",
+        ),
+        pytest.param(
+            b"timestamp,temperature\n2026-01-01T00:00,20.0\n\n\nlater,21.0\n",
+            "'later'",
+            id="unreadable timestamp after blank lines",
+        ),
+        pytest.param(
+            b"timestamp,temperature\n2026-01-01T00:00,20.0\n,21.0\n",
+            "Reading 2",
+            id="reading without a timestamp",
+        ),
+        pytest.param(
+            b"timestamp,temperature\n"
+            b"2026-01-01T00:00+01:00,20.0\n"
+            b"2026-01-01T01:00Z,21.0\n",
+            "time zone",
+            id="timestamps in different time zones",
         ),
         pytest.param(
             b"timestamp\n2026-01-01T00:00\n",
@@ -235,4 +289,30 @@ def test_generated_semicolon_file_explains_the_format_is_not_supported():
 
     assert "not supported" in message, (
         f"The error for the generated semicolon file does not say the format is not supported: {message!r}"
+    )
+
+
+@pytest.mark.parametrize("name", SAMPLES)
+def test_choosing_a_sample_file_shows_the_same_as_uploading_it(name: str):
+    chosen = what_the_page_shows(choose_sample(open_app(), name))
+
+    uploaded = what_the_page_shows(upload(open_app(), SAMPLES[name]()))
+
+    assert chosen["summary"] or chosen["errors"], (
+        f"Choosing the sample file {name} shows neither a summary nor an error."
+    )
+    assert chosen == uploaded, (
+        f"Choosing the sample file {name} shows something different from uploading it."
+    )
+
+
+def test_an_uploaded_file_takes_the_place_of_a_chosen_sample():
+    at = upload(choose_sample(open_app(), "broken.csv"), THREE_READINGS)
+
+    assert not at.error, "The page still shows the chosen sample instead of the upload."
+    assert list(shown_summary(at).index) == ["temperature", "pressure"], (
+        "The page does not show the summary of the uploaded file."
+    )
+    assert any("readings.csv" in caption.value for caption in at.caption), (
+        "The page does not say which file it shows."
     )
