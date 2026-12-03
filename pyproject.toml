@@ -1,12 +1,12 @@
 [project]
-name = "meetbestand-demotool"
+name = "measurement-file-demo"
 version = "0.1.0"
-description = "Demotool: een meetbestand laden en per meetwaarde een samenvatting zien."
+description = "Demo tool: load a measurement file and see a summary per measurement."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "pandas>=3.1.2",
-    # Vanaf deze versie kan AppTest bestanden uploaden (streamlit/streamlit#14341).
+    # From this version on AppTest can upload files (streamlit/streamlit#14341).
     "streamlit>=1.68.0",
 ]
 

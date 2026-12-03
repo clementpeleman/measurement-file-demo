@@ -1,28 +1,28 @@
-# Meetbestand-demotool
+# Measurement file demo tool
 
-Een kleine demotool om een meetbestand te laden en per meetwaarde een samenvatting te zien. Ze dient als oefentool voor proeven waarin vakexperts met een coding-agent een tool aanpassen. Alle data is zelf gegenereerd.
+A small demo tool that loads a measurement file and shows a summary per measurement. It is a practice tool for trials in which domain experts change a tool with a coding agent. All data is generated.
 
-## Starten
+## Run
 
-Je hebt alleen [uv](https://docs.astral.sh/uv/) nodig. uv installeert zelf de juiste Python-versie en de pakketten in een afgescheiden omgeving voor dit project.
+You only need [uv](https://docs.astral.sh/uv/). uv installs the right Python version and the packages in an isolated environment for this project.
 
 ```sh
 uv run streamlit run app.py
 ```
 
-De app opent in je browser.
+The app opens in your browser.
 
-## Voorbeeldbestanden
+## Sample files
 
 ```sh
-uv run python -m meetbestand.voorbeelddata voorbeelden
+uv run python -m measurements.sample_data samples
 ```
 
-Dit schrijft `voorbeelden/geldig.csv`. Dezelfde seed geeft altijd hetzelfde bestand.
+This writes `samples/valid.csv`. The same seed always gives the same file.
 
-Een meetbestand is een CSV met:
-- een kolom `tijdstip`;
-- een kolom per meetwaarde, met getallen.
+A measurement file is a CSV with:
+- a `timestamp` column;
+- one numeric column per measurement.
 
 ## Checks
 
@@ -30,4 +30,4 @@ Een meetbestand is een CSV met:
 uv run pytest
 ```
 
-De checks testen het gedrag van de app zoals een gebruiker hem gebruikt: een bestand aanbieden en kijken wat de pagina toont. Faalt een check, dan zegt de melding welk gedrag niet klopt.
+The checks test the app's behaviour the way a user uses it: offer a file and look at what the page shows. When a check fails, its message says which behaviour is wrong.

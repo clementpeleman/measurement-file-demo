@@ -1,14 +1,14 @@
-"""De pagina van de demotool. De analyse zelf zit in meetbestand.analyse."""
+"""The demo tool's page. The analysis itself lives in measurements.analysis."""
 
 import streamlit as st
 
-from meetbestand.analyse import analyseer
+from measurements.analysis import analyse
 
-st.title("Meetbestand analyseren")
+st.title("Analyse a measurement file")
 
-bestand = st.file_uploader("Kies een meetbestand (CSV)", type=["csv"])
+uploaded = st.file_uploader("Choose a measurement file (CSV)", type=["csv"])
 
-if bestand is not None:
-    resultaat = analyseer(bestand.getvalue())
-    st.subheader("Samenvatting per meetwaarde")
-    st.dataframe(resultaat.samenvatting.round(2))
+if uploaded is not None:
+    analysis = analyse(uploaded.getvalue())
+    st.subheader("Summary per measurement")
+    st.dataframe(analysis.summary.round(2))

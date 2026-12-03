@@ -9,6 +9,6 @@ wheels/
 # Virtual environments
 .venv
 
-# Tests en gegenereerde voorbeelden
+# Tests and generated samples
 .pytest_cache/
-voorbeelden/
+samples/

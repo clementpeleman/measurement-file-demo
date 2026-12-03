@@ -395,7 +395,7 @@ wheels = [
 ]
 
 [[package]]
-name = "meetbestand-demotool"
+name = "measurement-file-demo"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
