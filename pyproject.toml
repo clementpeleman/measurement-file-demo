@@ -1,0 +1,20 @@
+[project]
+name = "meetbestand-demotool"
+version = "0.1.0"
+description = "Demotool: een meetbestand laden en per meetwaarde een samenvatting zien."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pandas>=3.1.2",
+    # Vanaf deze versie kan AppTest bestanden uploaden (streamlit/streamlit#14341).
+    "streamlit>=1.68.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
