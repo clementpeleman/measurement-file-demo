@@ -18,11 +18,21 @@ The app opens in your browser.
 uv run python -m measurements.sample_data samples
 ```
 
-This writes `samples/valid.csv`. The same seed always gives the same file.
+This writes the sample files below to `samples/`. The same seed always gives the same files.
+
+| File | What the app shows |
+| --- | --- |
+| `valid.csv` | A summary per measurement. |
+| `missing-values.csv` | A summary in which empty cells count as missing, not as zero. |
+| `broken.csv` | An error: the `timestamp` column is missing. |
+| `semicolon.csv` | An error: semicolons between columns and decimal commas are not supported. |
 
 A measurement file is a CSV with:
 - a `timestamp` column;
-- one numeric column per measurement.
+- one numeric column per measurement, where empty cells are missing values;
+- commas between columns and a decimal point.
+
+When a file does not fit, the app says in plain language what is wrong. It never shows a technical error.
 
 ## Checks
 
