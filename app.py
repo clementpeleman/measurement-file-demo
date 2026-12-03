@@ -11,4 +11,4 @@ bestand = st.file_uploader("Kies een meetbestand (CSV)", type=["csv"])
 if bestand is not None:
     resultaat = analyseer(bestand.getvalue())
     st.subheader("Samenvatting per meetwaarde")
-    st.dataframe(resultaat.samenvatting)
+    st.dataframe(resultaat.samenvatting.round(2))

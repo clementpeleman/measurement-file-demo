@@ -11,6 +11,8 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from meetbestand.analyse import TIJDSTIPKOLOM
+
 START = datetime(2026, 1, 1)
 STANDAARD_SEED = 42
 
@@ -18,7 +20,7 @@ STANDAARD_SEED = 42
 def geldig_meetbestand(seed: int = STANDAARD_SEED, rijen: int = 48) -> bytes:
     """Een geldig meetbestand: één meting per uur voor temperatuur, druk en vochtigheid."""
     toeval = random.Random(seed)
-    regels = ["tijdstip,temperatuur,druk,vochtigheid"]
+    regels = [f"{TIJDSTIPKOLOM},temperatuur,druk,vochtigheid"]
     for uur in range(rijen):
         tijdstip = (START + timedelta(hours=uur)).strftime("%Y-%m-%dT%H:%M")
         dagritme = math.sin(2 * math.pi * uur / 24)

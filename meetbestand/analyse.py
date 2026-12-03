@@ -5,7 +5,7 @@ from io import BytesIO
 
 import pandas as pd
 
-TIJDSTEMPELKOLOM = "tijdstip"
+TIJDSTIPKOLOM = "tijdstip"
 
 
 @dataclass(frozen=True)
@@ -20,16 +20,16 @@ class Resultaat:
 
 
 def analyseer(inhoud: bytes) -> Resultaat:
-    """Analyseer een meetbestand (CSV met een tijdstempelkolom en meetkolommen)."""
-    metingen = pd.read_csv(BytesIO(inhoud), parse_dates=[TIJDSTEMPELKOLOM])
-    meetwaarden = metingen.drop(columns=TIJDSTEMPELKOLOM)
+    """Analyseer een meetbestand (CSV met een kolom tijdstip en meetkolommen)."""
+    metingen = pd.read_csv(BytesIO(inhoud), parse_dates=[TIJDSTIPKOLOM])
+    meetwaarden = metingen.drop(columns=TIJDSTIPKOLOM)
 
     samenvatting = pd.DataFrame(
         {
             "Aantal": meetwaarden.count(),
             "Minimum": meetwaarden.min(),
             "Maximum": meetwaarden.max(),
-            "Gemiddelde": meetwaarden.mean().round(2),
+            "Gemiddelde": meetwaarden.mean(),
         }
     )
     samenvatting.index.name = "Meetwaarde"
