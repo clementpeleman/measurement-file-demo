@@ -1,0 +1,18 @@
+# Settings for the measurement file demo tool.
+# Change a value, save this file and reload the app to see the effect.
+# Text goes between quotes ("°C"); numbers do not (22.5).
+# Everything after a # is an explanation; the app ignores it.
+
+[units]
+# The unit shown next to each measurement in the summary.
+temperature = "°C"  # Temperature in degrees Celsius.
+pressure = "hPa"    # Air pressure in hectopascal.
+humidity = "%"      # Relative humidity in percent.
+
+[thresholds]
+# The standard threshold per measurement, in the unit above.
+# The summary counts how many readings are above it.
+# In the app you can fill in another threshold for one session.
+temperature = 22.0  # Readings warmer than 22.0 °C count as above.
+pressure = 1015.0   # Readings higher than 1015.0 hPa count as above.
+humidity = 55.0     # Readings more humid than 55.0 % count as above.

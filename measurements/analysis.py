@@ -1,6 +1,7 @@
 """Analyse a measurement file: from raw bytes to a summary per measurement."""
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from io import BytesIO
 
@@ -31,6 +32,22 @@ class Analysis:
 
     summary: pd.DataFrame
     series: pd.DataFrame
+
+    def count_above(self, thresholds: Mapping[str, float]) -> pd.Series:
+        """Per measurement, how many readings are above its threshold.
+
+        Empty for a measurement without a threshold. Missing readings are
+        never counted as above.
+        """
+        return pd.Series(
+            {
+                measurement: (self.series[measurement] > thresholds[measurement]).sum()
+                if measurement in thresholds
+                else None
+                for measurement in self.series.columns
+            },
+            dtype="Int64",
+        )
 
 
 def analyse(content: bytes) -> Analysis:

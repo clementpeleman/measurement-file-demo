@@ -36,6 +36,12 @@ A measurement file is a CSV with:
 
 When a file does not fit, the app says in plain language what is wrong. It never shows a technical error.
 
+## Settings
+
+`settings.toml` holds the unit and the standard threshold of each measurement. Every setting has a short explanation next to it. Change a value, save the file and reload the app to see the effect. When the file has a mistake, the app says where.
+
+In the app you can fill in another threshold and a note per measurement in a table. The summary only changes once you click **Apply thresholds**; it then counts how many readings are above each threshold.
+
 ## Checks
 
 ```sh
