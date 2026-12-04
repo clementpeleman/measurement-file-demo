@@ -4,6 +4,10 @@ There are two test seams, agreed in the spec:
 - the app as a user uses it (through Streamlit AppTest);
 - the sample data: the same seed always gives the same file.
 Internal functions of the analysis are not tested separately.
+
+The checks use their own settings file (SETTINGS_FOR_CHECKS), so a maker can
+change settings.toml without breaking them. One check makes sure the real
+settings.toml can be read.
 """
 
 import hashlib
@@ -13,6 +17,7 @@ import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from measurements import settings
 from measurements.sample_data import (
     SAMPLES,
     broken_file,
@@ -21,7 +26,19 @@ from measurements.sample_data import (
     valid_measurement_file,
 )
 
-APP = str(Path(__file__).resolve().parents[1] / "app.py")
+ROOT = Path(__file__).resolve().parents[1]
+APP = str(ROOT / "app.py")
+SETTINGS_FILE = ROOT / "settings.toml"
+
+SETTINGS_FOR_CHECKS = """\
+[units]
+temperature = "°C"
+pressure = "hPa"
+
+[thresholds]
+temperature = 22.0
+pressure = 1015.0
+"""
 
 THREE_READINGS = (
     b"timestamp,temperature,pressure\n"
@@ -38,6 +55,31 @@ FINGERPRINTS_SEED_7 = {
     broken_file: "ee7a5ed5baa260c38b08f3bffdbb5611bbfdaefe150ed69576b7668ceda1267c",
     semicolon_file: "6c2dd261438a34d1fd035eb410fa75ab4944ed43c07327bf0c63ac2732c08c4b",
 }
+
+
+@pytest.fixture(autouse=True)
+def settings_for_checks(tmp_path, monkeypatch) -> Path:
+    """Point the app at the settings file of the checks."""
+    path = tmp_path / "settings.toml"
+    path.write_text(SETTINGS_FOR_CHECKS, encoding="utf-8")
+    monkeypatch.setattr(settings, "SETTINGS_FILE", path)
+    return path
+
+
+@pytest.fixture
+def change_setting(settings_for_checks: Path):
+    """Change one line in the settings file of the checks."""
+
+    def change(old_line: str, new_line: str) -> None:
+        text = settings_for_checks.read_text(encoding="utf-8")
+        assert old_line in text, (
+            f"The settings of the checks have no line {old_line!r}."
+        )
+        settings_for_checks.write_text(
+            text.replace(old_line, new_line), encoding="utf-8"
+        )
+
+    return change
 
 
 def open_app() -> AppTest:
@@ -67,6 +109,40 @@ def shown_summary(at: AppTest) -> pd.DataFrame:
     return at.dataframe[0].value
 
 
+def fill_in_table(at: AppTest, measurement: str, **cells) -> AppTest:
+    """Change cells in the row of one measurement, without applying them yet."""
+    assert at.data_editor, "The page shows no table to fill in thresholds."
+    table = at.data_editor[0]
+    assert table.key, "The threshold table has no key, so a check cannot fill it in."
+    row = list(table.value.index).index(measurement)
+    at.session_state[table.key] = {
+        "edited_rows": {row: cells},
+        "added_rows": [],
+        "deleted_rows": [],
+    }
+    return at
+
+
+def fill_in_threshold(
+    at: AppTest, measurement: str, threshold: float, note: str = ""
+) -> AppTest:
+    """Type a threshold and a note in the table, without applying them yet."""
+    return fill_in_table(at, measurement, Threshold=threshold, Note=note)
+
+
+def apply_thresholds(at: AppTest) -> AppTest:
+    at.form_submit_button[0].click().run()
+    assert_no_technical_error(at)
+    return at
+
+
+def statistics(summary: pd.DataFrame, measurement: str) -> dict:
+    """The counted and calculated values of one measurement in the summary."""
+    return summary.loc[
+        measurement, ["Count", "Missing", "Minimum", "Maximum", "Mean"]
+    ].to_dict()
+
+
 def shows_chart(at: AppTest) -> bool:
     # st.line_chart renders as a Vega-Lite chart; AppTest has no named accessor for it.
     return bool(at.get("vega_lite_chart"))
@@ -82,7 +158,13 @@ def shown_error(at: AppTest) -> str:
 def what_the_page_shows(at: AppTest) -> dict:
     """The summary, error messages and chart on the page, to compare two pages."""
     return {
-        "summary": at.dataframe[0].value.to_dict() if at.dataframe else None,
+        # Empty cells become None, so two empty cells compare as equal.
+        "summary": at.dataframe[0]
+        .value.astype(object)
+        .where(lambda v: v.notna(), None)
+        .to_dict()
+        if at.dataframe
+        else None,
         "errors": [error.value for error in at.error],
         "chart": shows_chart(at),
     }
@@ -91,14 +173,14 @@ def what_the_page_shows(at: AppTest) -> dict:
 def test_valid_file_shows_summary_per_measurement():
     summary = shown_summary(upload(open_app(), THREE_READINGS))
 
-    assert summary.loc["temperature"].to_dict() == {
+    assert statistics(summary, "temperature") == {
         "Count": 3,
         "Missing": 0,
         "Minimum": 20.0,
         "Maximum": 24.0,
         "Mean": 22.0,
     }, "The summary for temperature is wrong."
-    assert summary.loc["pressure"].to_dict() == {
+    assert statistics(summary, "pressure") == {
         "Count": 3,
         "Missing": 0,
         "Minimum": 1000.0,
@@ -125,7 +207,7 @@ def test_missing_values_count_as_missing_not_as_zero():
         )
     )
 
-    assert summary.loc["temperature"].to_dict() == {
+    assert statistics(summary, "temperature") == {
         "Count": 2,
         "Missing": 2,
         "Minimum": 20.0,
@@ -315,4 +397,170 @@ def test_an_uploaded_file_takes_the_place_of_a_chosen_sample():
     )
     assert any("readings.csv" in caption.value for caption in at.caption), (
         "The page does not say which file it shows."
+    )
+
+
+def test_summary_shows_the_unit_of_each_measurement_from_the_settings():
+    summary = shown_summary(upload(open_app(), THREE_READINGS))
+
+    assert summary.loc["temperature", "Unit"] == "°C", (
+        "The summary does not show the unit of temperature from the settings file."
+    )
+    assert summary.loc["pressure", "Unit"] == "hPa", (
+        "The summary does not show the unit of pressure from the settings file."
+    )
+
+
+def test_a_changed_unit_in_the_settings_file_shows_in_the_summary(change_setting):
+    change_setting('temperature = "°C"', 'temperature = "K"')
+
+    summary = shown_summary(upload(open_app(), THREE_READINGS))
+
+    assert summary.loc["temperature", "Unit"] == "K", (
+        "A changed unit in the settings file does not show in the summary."
+    )
+
+
+def test_summary_counts_readings_above_the_standard_threshold():
+    summary = shown_summary(upload(open_app(), THREE_READINGS))
+
+    assert summary.loc["temperature", "Threshold"] == 22.0, (
+        "The summary does not show the standard threshold from the settings file."
+    )
+    assert summary.loc["temperature", "Above threshold"] == 1, (
+        "The summary does not count the readings above the threshold (24.0 only)."
+    )
+
+
+def test_a_changed_standard_threshold_changes_the_count(change_setting):
+    change_setting("temperature = 22.0", "temperature = 19.0")
+
+    summary = shown_summary(upload(open_app(), THREE_READINGS))
+
+    assert summary.loc["temperature", "Above threshold"] == 3, (
+        "A changed standard threshold in the settings file does not change the count."
+    )
+
+
+def test_applied_thresholds_change_the_count_in_the_summary():
+    at = fill_in_threshold(
+        upload(open_app(), THREE_READINGS), "temperature", 19.0, "Too warm"
+    )
+
+    summary = shown_summary(apply_thresholds(at))
+
+    assert summary.loc["temperature", "Threshold"] == 19.0, (
+        "The summary does not show the threshold filled in and applied."
+    )
+    assert summary.loc["temperature", "Above threshold"] == 3, (
+        "The applied threshold does not change the count of readings above it."
+    )
+    assert summary.loc["temperature", "Note"] == "Too warm", (
+        "The summary does not show the note filled in and applied."
+    )
+
+
+def test_thresholds_that_are_not_applied_leave_the_summary_unchanged():
+    at = fill_in_threshold(upload(open_app(), THREE_READINGS), "temperature", 19.0)
+
+    summary = shown_summary(at.run())
+
+    assert summary.loc["temperature", "Threshold"] == 22.0, (
+        "The summary changed before the thresholds were applied."
+    )
+    assert summary.loc["temperature", "Above threshold"] == 1, (
+        "The count changed before the thresholds were applied."
+    )
+
+
+@pytest.mark.parametrize(
+    ("old_line", "new_line", "what_is_wrong"),
+    [
+        pytest.param(
+            'temperature = "°C"',
+            "temperature = °C",
+            "line",
+            id="text without quotes",
+        ),
+        pytest.param(
+            "temperature = 22.0",
+            'temperature = "warm"',
+            "temperature",
+            id="threshold that is not a number",
+        ),
+        pytest.param("[thresholds]", "[treshold]", "treshold", id="misspelled section"),
+        pytest.param(
+            "[units]", 'units = "°C"', "units", id="section that is not a section"
+        ),
+    ],
+)
+def test_a_mistake_in_the_settings_file_says_what_is_wrong(
+    change_setting, old_line: str, new_line: str, what_is_wrong: str
+):
+    change_setting(old_line, new_line)
+
+    message = shown_error(upload(open_app(), THREE_READINGS))
+
+    assert "settings.toml" in message and what_is_wrong in message, (
+        f"The error message does not say what is wrong in the settings file: {message!r}"
+    )
+
+
+def test_the_summary_takes_only_thresholds_and_notes_from_the_table():
+    # The page locks the measurement and unit columns, but the browser is the
+    # only thing that enforces that lock.
+    at = fill_in_table(
+        upload(open_app(), THREE_READINGS),
+        "temperature",
+        _index="renamed",
+        Unit="K",
+        Threshold=19.0,
+    )
+
+    summary = shown_summary(apply_thresholds(at))
+
+    assert list(summary.index) == ["temperature", "pressure"], (
+        "A measurement name sent from the threshold table changed the summary."
+    )
+    assert summary.loc["temperature", "Unit"] == "°C", (
+        "A unit sent from the threshold table overruled the settings file."
+    )
+    assert summary.loc["temperature", "Above threshold"] == 3, (
+        "The applied threshold was lost after changing the measurement name."
+    )
+
+
+def test_the_settings_file_of_the_tool_can_be_read(monkeypatch):
+    monkeypatch.setattr(settings, "SETTINGS_FILE", SETTINGS_FILE)
+
+    at = upload(open_app(), THREE_READINGS)
+
+    assert not at.error, f"settings.toml cannot be read: {at.error[0].value}"
+    assert at.dataframe, "The page shows no summary with the settings file of the tool."
+
+
+def test_a_changed_unit_shows_after_thresholds_were_applied(change_setting):
+    at = apply_thresholds(
+        fill_in_threshold(upload(open_app(), THREE_READINGS), "temperature", 19.0)
+    )
+    change_setting('temperature = "°C"', 'temperature = "K"')
+
+    summary = shown_summary(at.run())
+
+    assert summary.loc["temperature", "Unit"] == "K", (
+        "After applying thresholds, a changed unit in the settings file no longer shows."
+    )
+
+
+def test_another_file_with_the_same_name_starts_with_the_standard_thresholds():
+    at = apply_thresholds(
+        fill_in_threshold(upload(open_app(), THREE_READINGS), "temperature", 19.0)
+    )
+
+    summary = shown_summary(
+        upload(at, b"timestamp,temperature\n2026-01-01T00:00,25.0\n")
+    )
+
+    assert summary.loc["temperature", "Threshold"] == 22.0, (
+        "Thresholds applied to one file carry over to another file with the same name."
     )
