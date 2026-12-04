@@ -15,4 +15,6 @@ samples/
 
 # Draft summaries written by the prepare-draft-version skill
 drafts/
+
+# Personal Claude Code settings
 .claude/settings.local.json

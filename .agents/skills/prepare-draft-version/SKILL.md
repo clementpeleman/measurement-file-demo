@@ -5,40 +5,41 @@ description: Prepare a draft version of a change so the maker can try it. Use wh
 
 # Prepare a draft version
 
-A draft version is: a `draft/<short-name>` branch on which the checks pass, a plain-language summary, and the running app to try. Only a person releases it, by merging a pull request. You never do.
+A draft version is: a pushed `draft/<short-name>` branch on which the checks pass, a plain-language summary, and the running app to try. Only a person releases it, by merging a pull request. You never do.
 
 Follow these steps in order. Tell the maker in one sentence what you are doing at each step.
 
 ## 1. Run the checks
 
 ```sh
-uv run pytest
+uv run --locked pytest
 ```
+
+This is the same command GitHub runs.
 
 - All pass: go to step 2.
 - One fails: read what behaviour the failing check names, fix your change, and run the checks again.
-- Never change or remove a check to make it pass. A check is a rule of the tool; only a person changes it.
-- **Stop here** when the same check still fails after three attempts, when you cannot tell what is wrong, or when the maker's change goes against what a check requires. Do not create a branch, commit or push. Tell the maker in plain language which behaviour does not work yet, what you tried, and that you are stuck. They can ask for help.
+- If you are stuck (see `AGENTS.md`), **stop here and do not push**: without a push there is no draft version. Tell the maker in plain language what does not work yet and what you tried. They can ask for help.
 
-## 2. Create the draft branch and push it
+## 2. Commit and push the draft branch
 
-Pick a short name for the change: lowercase words joined by hyphens, such as `filter-by-date`.
+Make sure you are on a `draft/<short-name>` branch, with a short name for the change in lowercase words joined by hyphens, such as `filter-by-date`. Create it if you are not.
 
 ```sh
-git switch -c draft/<short-name>        # skip if you are already on this branch
-git add <the files you changed>
+git switch -c draft/<short-name>        # only if you are not on it yet
+git add <the files you changed>         # only if something is not committed yet
 git commit -m "<what changed, in one plain sentence>"
 git push -u origin draft/<short-name>
 ```
 
-GitHub runs the same checks on the pushed branch. If the push fails, tell the maker in plain language and stop.
+GitHub runs the checks again on the pushed branch. If the push fails, tell the maker in plain language and stop.
 
 ## 3. Write the summary
 
-Write two files with the same content, in `drafts/<short-name>/` (this folder is not committed):
+Write the summary twice, with the same content, in `drafts/<short-name>/` (this folder is not committed):
 
-- `summary.md`, in Markdown;
-- `summary.html`, by filling in `assets/summary-template.html` from this skill. The maker can open HTML in the app's browser panel, also in an SSH session.
+- `summary.html`, by filling in `assets/summary-template.html` from this skill. The maker can open it in Claude Desktop's browser panel, also in an SSH session.
+- `summary.md`, the same text in Markdown, for agents and editors that do not show HTML.
 
 The summary has three short parts, without jargon or code:
 

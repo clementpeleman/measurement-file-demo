@@ -45,14 +45,14 @@ In the app you can fill in another threshold and a note per measurement in a tab
 ## Checks
 
 ```sh
-uv run pytest
+uv run --locked pytest
 ```
 
 The checks test the app's behaviour the way a user uses it: offer a file and look at what the page shows. When a check fails, its message says which behaviour is wrong.
 
 ## Working with a coding agent
 
-`AGENTS.md` tells any coding agent how to work with a maker who writes little code. The skill `prepare-draft-version` (in `.agents/skills`, linked from `.claude/skills` for Claude Code) prepares a draft version the same way every time: checks, a `draft/<short-name>` branch, a plain-language summary in `drafts/<short-name>/`, and the running app.
+`AGENTS.md` tells any coding agent how to work with a maker who writes little code. The skill `prepare-draft-version` (in `.agents/skills`, linked from `.claude/skills` for Claude Code) prepares a draft version the same way every time.
 
 ## From change to main branch
 
