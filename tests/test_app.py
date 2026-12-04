@@ -5,12 +5,18 @@ There are two test seams, agreed in the spec:
 - the sample data: the same seed always gives the same file.
 Internal functions of the analysis are not tested separately.
 
+The checks find each part of the page by what it says, such as its label,
+not by its position. The threshold table has no label, so the checks find it
+by its key, which starts with "threshold table". A maker can then add a part to the page, such as a
+filter, without breaking checks about other parts.
+
 The checks use their own settings file (SETTINGS_FOR_CHECKS), so a maker can
 change settings.toml without breaking them. One check makes sure the real
 settings.toml can be read.
 """
 
 import hashlib
+from collections.abc import Iterable
 from pathlib import Path
 
 import pandas as pd
@@ -94,8 +100,24 @@ def upload(at: AppTest, content: bytes) -> AppTest:
     return at
 
 
+def the_one[Part](found: list[Part], what: str) -> Part:
+    """The only part of the page in `found`; `what` describes it in a failure message."""
+    assert len(found) == 1, (
+        f"The page should show exactly one {what}, but shows {len(found)}."
+    )
+    return found[0]
+
+
+def by_label[Widget](widgets: Iterable[Widget], label: str, what: str) -> Widget:
+    """The one widget whose label contains `label`."""
+    return the_one(
+        [widget for widget in widgets if label in widget.label],
+        f"{what} labelled {label!r}",
+    )
+
+
 def choose_sample(at: AppTest, name: str) -> AppTest:
-    at.selectbox[0].select(name).run()
+    by_label(at.selectbox, "sample file", "list of sample files").select(name).run()
     assert_no_technical_error(at)
     return at
 
@@ -104,16 +126,29 @@ def assert_no_technical_error(at: AppTest) -> None:
     assert not at.exception, f"The app raised a technical error: {at.exception}"
 
 
+def summary_on_page(at: AppTest) -> pd.DataFrame | None:
+    """The summary per measurement: the table with a Count column, if the page shows it."""
+    tables = [table.value for table in at.dataframe if "Count" in table.value.columns]
+    assert len(tables) <= 1, "The page shows more than one summary."
+    return tables[0] if tables else None
+
+
 def shown_summary(at: AppTest) -> pd.DataFrame:
-    assert at.dataframe, "The page shows no summary."
-    return at.dataframe[0].value
+    summary = summary_on_page(at)
+    assert summary is not None, "The page shows no summary."
+    return summary
 
 
 def fill_in_table(at: AppTest, measurement: str, **cells) -> AppTest:
     """Change cells in the row of one measurement, without applying them yet."""
-    assert at.data_editor, "The page shows no table to fill in thresholds."
-    table = at.data_editor[0]
-    assert table.key, "The threshold table has no key, so a check cannot fill it in."
+    table = the_one(
+        [
+            table
+            for table in at.data_editor
+            if table.key and table.key.startswith("threshold table")
+        ],
+        "table to fill in thresholds",
+    )
     row = list(table.value.index).index(measurement)
     at.session_state[table.key] = {
         "edited_rows": {row: cells},
@@ -131,7 +166,7 @@ def fill_in_threshold(
 
 
 def apply_thresholds(at: AppTest) -> AppTest:
-    at.form_submit_button[0].click().run()
+    by_label(at.form_submit_button, "Apply thresholds", "button").click().run()
     assert_no_technical_error(at)
     return at
 
@@ -150,20 +185,20 @@ def shows_chart(at: AppTest) -> bool:
 
 def shown_error(at: AppTest) -> str:
     assert at.error, "The page shows no error message."
-    assert not at.dataframe, "The page shows a summary next to the error message."
+    assert summary_on_page(at) is None, (
+        "The page shows a summary next to the error message."
+    )
     assert not shows_chart(at), "The page shows a chart next to the error message."
     return at.error[0].value
 
 
 def what_the_page_shows(at: AppTest) -> dict:
     """The summary, error messages and chart on the page, to compare two pages."""
+    summary = summary_on_page(at)
     return {
         # Empty cells become None, so two empty cells compare as equal.
-        "summary": at.dataframe[0]
-        .value.astype(object)
-        .where(lambda v: v.notna(), None)
-        .to_dict()
-        if at.dataframe
+        "summary": summary.astype(object).where(lambda v: v.notna(), None).to_dict()
+        if summary is not None
         else None,
         "errors": [error.value for error in at.error],
         "chart": shows_chart(at),
@@ -536,7 +571,9 @@ def test_the_settings_file_of_the_tool_can_be_read(monkeypatch):
     at = upload(open_app(), THREE_READINGS)
 
     assert not at.error, f"settings.toml cannot be read: {at.error[0].value}"
-    assert at.dataframe, "The page shows no summary with the settings file of the tool."
+    assert summary_on_page(at) is not None, (
+        "The page shows no summary with the settings file of the tool."
+    )
 
 
 def test_a_changed_unit_shows_after_thresholds_were_applied(change_setting):
