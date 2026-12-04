@@ -70,6 +70,8 @@ def analyse(content: bytes) -> Analysis:
             f"A measurement file needs a column called '{TIMESTAMP_COLUMN}' "
             "with the time of each reading."
         )
+    # Spreadsheet programs often end an export with rows of empty cells.
+    readings = readings.dropna(subset=[TIMESTAMP_COLUMN])
     timestamp_column = readings.pop(TIMESTAMP_COLUMN)
     measurements = readings
     if measurements.columns.empty:

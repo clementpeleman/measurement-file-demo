@@ -254,6 +254,19 @@ def test_missing_values_count_as_missing_not_as_zero():
     )
 
 
+def test_empty_rows_at_the_end_of_a_file_are_skipped():
+    # Spreadsheet programs often end an export with rows of empty cells.
+    summary = shown_summary(upload(open_app(), THREE_READINGS + b",,\n,,\n"))
+
+    assert statistics(summary, "temperature") == {
+        "Count": 3,
+        "Missing": 0,
+        "Minimum": 20.0,
+        "Maximum": 24.0,
+        "Mean": 22.0,
+    }, "Empty rows at the end of the file change the summary."
+
+
 def test_file_without_timestamp_column_names_the_missing_column():
     message = shown_error(
         upload(
