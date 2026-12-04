@@ -17,6 +17,6 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
       # The same command as locally. --locked fails when uv.lock is out of date.
       - run: uv run --locked pytest
