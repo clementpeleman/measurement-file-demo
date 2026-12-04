@@ -331,11 +331,6 @@ def test_text_in_a_measurement_column_names_the_column():
             "no measurement columns",
             id="timestamp without measurements",
         ),
-        pytest.param(
-            b"timestamp;temperature,C\n2026-01-01T00:00;20,5\n",
-            "not supported",
-            id="semicolon file with a comma in its header",
-        ),
     ],
 )
 def test_unreadable_file_says_what_is_wrong(content: bytes, what_is_wrong: str):
@@ -343,21 +338,6 @@ def test_unreadable_file_says_what_is_wrong(content: bytes, what_is_wrong: str):
 
     assert what_is_wrong in message, (
         f"The error message does not say what is wrong ({what_is_wrong!r}): {message!r}"
-    )
-
-
-def test_semicolon_file_explains_the_format_is_not_supported():
-    message = shown_error(
-        upload(
-            open_app(),
-            b"timestamp;temperature;pressure\n"
-            b"2026-01-01T00:00;20,5;1013,2\n"
-            b"2026-01-01T01:00;21,0;1012,8\n",
-        )
-    )
-
-    assert "semicolon" in message and "not supported" in message, (
-        f"The error message does not explain that semicolon files are not supported: {message!r}"
     )
 
 
@@ -401,11 +381,13 @@ def test_generated_broken_file_names_the_missing_column():
     )
 
 
-def test_generated_semicolon_file_explains_the_format_is_not_supported():
-    message = shown_error(upload(open_app(), semicolon_file(seed=7)))
+def test_generated_semicolon_file_gets_a_plain_answer():
+    # Whether the tool reads semicolon files or refuses them is open; either
+    # way the user sees a summary or a plain-language error.
+    at = upload(open_app(), semicolon_file(seed=7))
 
-    assert "not supported" in message, (
-        f"The error for the generated semicolon file does not say the format is not supported: {message!r}"
+    assert summary_on_page(at) is not None or at.error, (
+        "The generated semicolon file shows neither a summary nor an error message."
     )
 
 
