@@ -97,7 +97,7 @@ def analyse(content: bytes) -> Analysis:
             "Missing": measurements.isna().sum(),
             "Minimum": measurements.min(),
             "Maximum": measurements.max(),
-            "Mean": measurements.mean(),
+            "Mean": measurements.sum() / len(measurements),
         }
     )
     summary.index.name = "Measurement"
