@@ -1,0 +1,58 @@
+---
+name: prepare-draft-version
+description: Prepare a draft version of a change so the maker can try it. Use when a change is ready to try, or when the maker asks to see, try or share their change. Runs the checks, pushes a draft/<short-name> branch, writes a plain-language summary and starts the app. Never releases.
+---
+
+# Prepare a draft version
+
+A draft version is: a pushed `draft/<short-name>` branch on which the checks pass, a plain-language summary, and the running app to try. Only a person releases it, by merging a pull request. You never do.
+
+Follow these steps in order. Tell the maker in one sentence what you are doing at each step.
+
+## 1. Run the checks
+
+```sh
+uv run --locked pytest
+```
+
+This is the same command GitHub runs.
+
+- All pass: go to step 2.
+- One fails: read what behaviour the failing check names, fix your change, and run the checks again.
+- If you are stuck (see `AGENTS.md`), **stop here and do not push**: without a push there is no draft version. Tell the maker in plain language what does not work yet and what you tried. They can ask for help.
+
+## 2. Commit and push the draft branch
+
+Make sure you are on a `draft/<short-name>` branch, with a short name for the change in lowercase words joined by hyphens, such as `filter-by-date`. Create it if you are not.
+
+```sh
+git switch -c draft/<short-name>        # only if you are not on it yet
+git add <the files you changed>         # only if something is not committed yet
+git commit -m "<what changed, in one plain sentence>"
+git push -u origin draft/<short-name>
+```
+
+GitHub runs the checks again on the pushed branch. If the push fails, tell the maker in plain language and stop.
+
+## 3. Write the summary
+
+Write the summary twice, with the same content, in `drafts/<short-name>/` (this folder is not committed):
+
+- `summary.html`, by filling in `assets/summary-template.html` from this skill. The maker can open it in Claude Desktop's browser panel, also in an SSH session.
+- `summary.md`, the same text in Markdown, for agents and editors that do not show HTML.
+
+The summary has three short parts, without jargon or code:
+
+1. **What changed:** what the maker will see differently, in a few sentences.
+2. **Checks:** that all checks pass, with the number. Name what the checks do not cover, such as how something looks or feels in the browser.
+3. **How to try it:** concrete steps in the app, such as "choose the sample file `missing-values.csv` and look at the Missing column".
+
+## 4. Start the app
+
+```sh
+uv run streamlit run app.py
+```
+
+Run it in the background. Give the maker the link it prints (usually http://localhost:8501), the path of `summary.html`, and the branch name.
+
+End by saying that this is a draft: it is not released, and a person decides whether it goes into the tool.
