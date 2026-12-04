@@ -43,3 +43,12 @@ uv run pytest
 ```
 
 The checks test the app's behaviour the way a user uses it: offer a file and look at what the page shows. When a check fails, its message says which behaviour is wrong.
+
+## From change to main branch
+
+The main branch is protected. Nobody can push to it directly, not even an agent with full access. A change goes like this:
+
+1. Work on a branch called `draft/<short-name>` and push it. GitHub runs the checks with the same command as above (`uv run --locked pytest`); the result shows next to the branch and its commits.
+2. Open a pull request to `main`. It can only be merged once the checks pass.
+
+The checks run on GitHub's own machines. They need no secrets or keys.

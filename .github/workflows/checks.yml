@@ -1,0 +1,22 @@
+# Runs the checks on every draft version and every pull request.
+# The protected main branch only accepts a pull request when the
+# "checks" job below has passed.
+name: Checks
+
+on:
+  push:
+    branches: ["draft/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      # The same command as locally. --locked fails when uv.lock is out of date.
+      - run: uv run --locked pytest
