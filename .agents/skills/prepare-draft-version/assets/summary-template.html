@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Draft: {{short name}}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1f2328; }
+    .label { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 1rem; background: #fff3cd; color: #664d03; font-size: 0.9rem; }
+    h1 { margin-bottom: 0.3rem; }
+    h2 { margin-top: 1.8rem; font-size: 1.15rem; }
+    code { background: #f3f4f6; padding: 0.1rem 0.3rem; border-radius: 0.25rem; }
+  </style>
+</head>
+<body>
+  <span class="label">Draft, not released yet</span>
+  <h1>{{title: the change in a few words}}</h1>
+  <p>Branch <code>draft/{{short name}}</code></p>
+
+  <h2>What changed</h2>
+  <p>{{What the maker will see differently, in a few sentences.}}</p>
+
+  <h2>Checks</h2>
+  <p>{{All N checks pass. What the checks do not cover.}}</p>
+
+  <h2>How to try it</h2>
+  <ol>
+    <li>{{Concrete step in the app.}}</li>
+  </ol>
+</body>
+</html>

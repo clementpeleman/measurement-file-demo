@@ -50,6 +50,10 @@ uv run pytest
 
 The checks test the app's behaviour the way a user uses it: offer a file and look at what the page shows. When a check fails, its message says which behaviour is wrong.
 
+## Working with a coding agent
+
+`AGENTS.md` tells any coding agent how to work with a maker who writes little code. The skill `prepare-draft-version` (in `.agents/skills`, linked from `.claude/skills` for Claude Code) prepares a draft version the same way every time: checks, a `draft/<short-name>` branch, a plain-language summary in `drafts/<short-name>/`, and the running app.
+
 ## From change to main branch
 
 The main branch is protected. Nobody can push to it directly, not even an agent with full access. A change goes like this:
