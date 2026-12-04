@@ -16,8 +16,9 @@ uv run pytest
 ```
 
 - All pass: go to step 2.
-- One fails: read what behaviour the failing check names, fix it, and run the checks again.
-- The same check still fails after three attempts, or you cannot tell what is wrong: **stop here**. Do not create a branch, commit or push. Tell the maker in plain language which behaviour does not work yet, what you tried, and that you are stuck. They can ask for help.
+- One fails: read what behaviour the failing check names, fix your change, and run the checks again.
+- Never change or remove a check to make it pass. A check is a rule of the tool; only a person changes it.
+- **Stop here** when the same check still fails after three attempts, when you cannot tell what is wrong, or when the maker's change goes against what a check requires. Do not create a branch, commit or push. Tell the maker in plain language which behaviour does not work yet, what you tried, and that you are stuck. They can ask for help.
 
 ## 2. Create the draft branch and push it
 
