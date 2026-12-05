@@ -10,7 +10,7 @@ You only need [uv](https://docs.astral.sh/uv/). uv installs the right Python ver
 uv run streamlit run app.py
 ```
 
-The app opens in your browser. Upload a measurement file, or choose one of the sample files in the app. The page shows a summary per measurement and a chart of the measurements over time.
+The app opens in your browser. Upload a measurement file, or choose one of the sample files in the app. The page shows a summary per measurement and a chart over time for each measurement.
 
 ## Sample files
 
@@ -24,7 +24,7 @@ This writes the sample files below to `samples/`. The same seed always gives the
 
 | File | What the app shows |
 | --- | --- |
-| `valid.csv` | A summary per measurement and a chart over time. |
+| `valid.csv` | A summary and a chart over time per measurement. |
 | `missing-values.csv` | A summary in which empty cells count as missing, not as zero. |
 | `broken.csv` | An error: the `timestamp` column is missing. |
 | `semicolon.csv` | An error: semicolons between columns and decimal commas are not supported. |
