@@ -100,4 +100,12 @@ if name is not None and content is not None:
             st.dataframe(summary)
 
         st.subheader("Measurements over time")
-        st.line_chart(analysis.series)
+        # One chart per measurement: on a shared axis, air pressure (around
+        # 1000 hPa) would flatten temperature and humidity into straight lines.
+        for measurement in analysis.series.columns:
+            unit = table.loc[measurement, "Unit"]
+            st.line_chart(
+                analysis.series[measurement],
+                y_label=f"{measurement} ({unit})" if unit else measurement,
+                height=200,
+            )
