@@ -3,6 +3,7 @@
     "allow": [
       "Bash(uv run --locked pytest:*)",
       "Bash(uv run streamlit run app.py:*)",
+      "Bash(curl -sf --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:8*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",

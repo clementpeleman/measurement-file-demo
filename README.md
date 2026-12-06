@@ -52,7 +52,7 @@ The checks test the app's behaviour the way a user uses it: offer a file and loo
 
 ## Working with a coding agent
 
-`AGENTS.md` tells any coding agent how to work with a maker who writes little code. The skill `prepare-draft-version` (in `.agents/skills`, linked from `.claude/skills` for Claude Code) prepares a draft version the same way every time. `.claude/settings.json` lets Claude Code run the checks, the app and the git commands of that skill without asking, and refuses `gh`, pushes to `main` and force pushes.
+`AGENTS.md` tells any coding agent how to work with a maker who writes little code. The skill `prepare-draft-version` (in `.agents/skills`, linked from `.claude/skills` for Claude Code) prepares a draft version the same way every time. `.claude/settings.json` lets Claude Code run the checks, the app, the check that the app answers and the git commands of that skill without asking, and refuses `gh`, pushes to `main` and force pushes.
 
 ## From change to main branch
 
