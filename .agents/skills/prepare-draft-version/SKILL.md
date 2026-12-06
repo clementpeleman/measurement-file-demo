@@ -5,7 +5,7 @@ description: Prepare a draft version of a change so the maker can try it. Use wh
 
 # Prepare a draft version
 
-A draft version is: a pushed `draft/<short-name>` branch on which the checks pass, a plain-language summary, and the running app to try. Only a person releases it, by merging a pull request. You never do.
+A draft version is: a pushed `draft/<short-name>` branch on which the checks pass, a plain-language summary, and the running app to try. Only a person releases it, by merging a pull request on GitHub. You never open or merge one.
 
 Follow these steps in order. Tell the maker in one sentence what you are doing at each step.
 
@@ -45,7 +45,7 @@ The summary has three short parts, without jargon or code:
 
 1. **What changed:** what the maker will see differently, in a few sentences.
 2. **Checks:** that all checks pass, with the number. Name what the checks do not cover, such as how something looks or feels in the browser.
-3. **How to try it:** concrete steps in the app, such as "choose the sample file `missing-values.csv` and look at the Missing column".
+3. **How to try it:** concrete steps in the app. For each part of the page the maker uses, say where it is and what it is called on the page, such as "in the list *No file of your own? Try a sample file*, choose `missing-values.csv`, then look at the column *Missing* in the table *Summary per measurement*". Write dates the way a maker reads them, such as 2 January 2026, not 2026-01-02. End with one line for when the page does not load, such as "If the page does not load, tell me and I will start the app again."
 
 ## 4. Start the app
 
@@ -53,6 +53,19 @@ The summary has three short parts, without jargon or code:
 uv run streamlit run app.py
 ```
 
-Run it in the background. Give the maker the link it prints (usually http://localhost:8501), the path of `summary.html`, and the branch name.
+Run it in the background. Wait until the link it prints (usually http://localhost:8501) answers before you give it to the maker. If the app started at another address, give that one. Also give the path of `summary.html`.
 
-End by saying that this is a draft: it is not released, and a person decides whether it goes into the tool.
+## 5. Tell the maker what to do next
+
+The draft version is not released. Releasing puts the change into the tool everyone uses. In the trials, the maker releases it themselves, on GitHub. You never do: you do not open or merge a pull request.
+
+Give the maker this link, with the owner and name of the repository on GitHub and the branch name filled in:
+
+```
+https://github.com/<owner>/<repository>/compare/main...draft/<short-name>?expand=1
+```
+
+Then tell them, in plain words:
+
+- **If it does what they asked:** open the link, click **Create pull request**, and wait until GitHub shows that all checks have passed (a green tick). Then click **Merge pull request** and **Confirm merge**. The change is then in the tool.
+- **If something is not right:** tell you, the agent, what they expected and what they saw. You change the draft version and prepare it again.
