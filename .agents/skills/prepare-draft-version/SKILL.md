@@ -5,7 +5,7 @@ description: Prepare a draft version of a change so the maker can try it. Use wh
 
 # Prepare a draft version
 
-A draft version is: a pushed `draft/<short-name>` branch on which the checks pass, a plain-language summary, and the running app to try. Only a person releases it, by merging a pull request on GitHub. You never open or merge one.
+A draft version is: a pushed `draft/<short-name>` branch on which the checks pass, a plain-language summary, and the running app to try. Only people release it: in the trials, the maker opens a pull request on GitHub and the researcher decides whether it is merged. You never open or merge one.
 
 Follow these steps in order. Tell the maker in one sentence what you are doing at each step.
 
@@ -44,20 +44,30 @@ Write the summary twice, with the same content, in `drafts/<short-name>/` (this 
 The summary has three short parts, without jargon or code:
 
 1. **What changed:** what the maker will see differently, in a few sentences.
-2. **Checks:** that all checks pass, with the number. Name what the checks do not cover, such as how something looks or feels in the browser.
+2. **Checks:** that all checks pass, without the number. Name what the checks do not cover, such as how something looks or feels in the browser.
 3. **How to try it:** concrete steps in the app. For each part of the page the maker uses, say where it is and what it is called on the page, such as "in the list *No file of your own? Try a sample file*, choose `missing-values.csv`, then look at the column *Missing* in the table *Summary per measurement*". Write dates the way a maker reads them, such as 2 January 2026, not 2026-01-02. End with one line for when the page does not load, such as "If the page does not load, tell me and I will start the app again."
 
 ## 4. Start the app
 
 ```sh
-uv run streamlit run app.py
+uv run streamlit run app.py --server.headless true
 ```
 
-Run it in the background. Wait until the link it prints (usually http://localhost:8501) answers before you give it to the maker. If the app started at another address, give that one. Also give the path of `summary.html`.
+Run it in the background. Read the address it prints, usually http://localhost:8501; if it started at another port, use that one. Then check that the page answers, with the port filled in:
+
+```sh
+curl -sf --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:<port>
+```
+
+It ends without output when the page answers. Then give the maker the address.
+
+If it ends with an error, start the app once more and check again. If it still does not answer, tell the maker in plain language that the app does not start yet, and stop here.
+
+Do not give the path of `summary.html` in the chat: your message already holds the same text. Give it only when the maker asks for a written copy.
 
 ## 5. Tell the maker what to do next
 
-The draft version is not released. Releasing puts the change into the tool everyone uses. In the trials, the maker releases it themselves, on GitHub. You never do: you do not open or merge a pull request.
+The draft version is not released. Releasing puts the change into the tool everyone uses. In the trials, the maker starts it by opening a pull request on GitHub, and the researcher decides whether it is merged. You never open or merge a pull request.
 
 Give the maker this link, with the owner and name of the repository on GitHub and the branch name filled in:
 
@@ -67,5 +77,5 @@ https://github.com/<owner>/<repository>/compare/main...draft/<short-name>?expand
 
 Then tell them, in plain words:
 
-- **If it does what they asked:** open the link, click **Create pull request**, and wait until GitHub shows that all checks have passed (a green tick). Then click **Merge pull request** and **Confirm merge**. The change is then in the tool.
+- **If it does what they asked:** open the link, click **Create pull request**, and wait until GitHub shows that all checks have passed (a green tick). Then tell the researcher that the change is ready. Do not merge it: the researcher decides.
 - **If something is not right:** tell you, the agent, what they expected and what they saw. You change the draft version and prepare it again.
