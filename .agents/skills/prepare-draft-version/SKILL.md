@@ -104,8 +104,9 @@ Then tell them, in plain words, what to do and what they will see:
    - a yellow dot and "Some checks haven't completed yet": the checks are still running, usually for a minute or two. They wait and reload the page.
    - a green tick and "All checks have passed": go to 4.
    - a red cross and "Some checks were not successful": they come back to you and say so, and do not tell the researcher yet. You fix the draft version and push it to the same branch; the checks on the same page run again by themselves.
-4. They copy the address of that page from the browser and send it to the researcher with one sentence, such as "My change is ready: <address>".
+4. They copy the address of that page from the browser and send it to the researcher, the way the researcher asked them at the start of the session, such as by email or chat; if they do not know how, they ask the researcher. They add one sentence, such as "My change is ready: <address>". When the draft version does something else than they first asked, the sentence says so in a few words, such as "My change is ready: <address>. I asked for <what they asked>; instead it <what the draft version does>, because <why, in a few words>."
+5. That ends their part. The researcher decides what happens with the change; the tool everyone uses stays as it is until then.
 
-Say this in the maker's words, with the warning about **Merge pull request** in step 3, before the checks: a maker following the steps sees the button there. Explain "pull request" once, as a request to add their change to the tool everyone uses, and leave out "branch".
+Say this in the maker's words, with the warning about **Merge pull request** in step 3, before the checks: a maker following the steps sees the button there. Fill in the sentence for the researcher yourself when the change differs from what the maker asked, so they can copy it. Explain "pull request" once, as a request to add their change to the tool everyone uses, and leave out "branch".
 
 If the maker says something is not right, ask what they expected and what they saw. Change the draft version and prepare it again from step 1.
