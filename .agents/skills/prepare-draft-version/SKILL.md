@@ -13,7 +13,7 @@ Follow these steps in order. They are for you: the maker does not see them. Do n
 
 The maker tries the draft version by choosing a sample file in the list *No file of your own? Try a sample file*. List what the maker should see change, and pick a sample file for each. A change can have more than one: a fix that skips empty rows at the end of a file can also bring back the message for a reading without a time. The maker sees both only with a sample file for each.
 
-For each one that no sample file shows, add one, so the maker never has to look for a file on their computer:
+For each one that no sample file shows, add one, so the maker never has to look for a file on their computer. The plan names the sample files you add, as `AGENTS.md` asks; if you need one the plan did not name, tell the maker and wait for their OK first:
 
 - In `measurements/sample_data.py`, write a generator that starts from the generated readings, as the others do, takes the same `seed` and `rows`, and changes only what shows the change, such as three empty rows at the end.
 - Add it to `SAMPLES` with a short file name that says what it shows, such as `empty-rows-at-end.csv`. The app lists it with the others. Add a row for it to the table of sample files in `README.md`.
