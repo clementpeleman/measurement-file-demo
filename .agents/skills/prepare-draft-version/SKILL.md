@@ -100,14 +100,12 @@ Then tell them, in plain words, what to do and what they will see:
 
 1. Open the link. If GitHub asks them to sign in, they sign in with their own account; if they cannot, they ask the researcher.
 2. The page shows a title, a text box and the changes in the code below. They leave all of it as it is, and click the green button **Create pull request** itself, not the small arrow next to it.
-3. GitHub opens the page of their pull request. Near the bottom, above the comment box, a box shows the checks:
+3. GitHub opens the page of their pull request. Near the bottom, above the comment box, a box shows the checks. The same box has a button **Merge pull request**: they never click it, not even when it turns green after the checks pass, because the researcher decides what happens with the change. Then they look at the checks:
    - a yellow dot and "Some checks haven't completed yet": the checks are still running, usually for a minute or two. They wait and reload the page.
    - a green tick and "All checks have passed": go to 4.
    - a red cross and "Some checks were not successful": they come back to you and say so, and do not tell the researcher yet. You fix the draft version and push it to the same branch; the checks on the same page run again by themselves.
 4. They copy the address of that page from the browser and send it to the researcher with one sentence, such as "My change is ready: <address>".
 
-The same box also has a green button **Merge pull request**. They never click it, not even when the checks pass: the researcher decides what happens with the change.
-
-Say this in the maker's words. Explain "pull request" once, as a request to add their change to the tool everyone uses, and leave out "branch".
+Say this in the maker's words, with the warning about **Merge pull request** in step 3, before the checks: a maker following the steps sees the button there. Explain "pull request" once, as a request to add their change to the tool everyone uses, and leave out "branch".
 
 If the maker says something is not right, ask what they expected and what they saw. Change the draft version and prepare it again from step 1.
