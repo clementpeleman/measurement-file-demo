@@ -1,6 +1,6 @@
 ---
 name: prepare-draft-version
-description: Prepare a draft version of a change so the maker can try it. Use when a change is ready to try, or when the maker asks to see, try or share their change. Runs the checks, pushes a draft/<short-name> branch, writes a plain-language summary, starts the app and asks the maker to try it. Gives the steps to release only after the maker says it works. Never releases.
+description: Prepare a draft version of a change so the maker can try it. Use when a change is ready to try, or when the maker asks to see, try or share their change. Makes sure a sample file in the app shows the change, runs the checks, pushes a draft/<short-name> branch, writes a plain-language summary, starts the app and asks the maker to try it. Gives the steps to release only after the maker says it works. Never releases.
 ---
 
 # Prepare a draft version
@@ -9,7 +9,20 @@ A draft version is: a pushed `draft/<short-name>` branch on which the checks pas
 
 Follow these steps in order. Tell the maker in one sentence what you are doing at each step.
 
-## 1. Run the checks
+## 1. Choose the sample file that shows the change
+
+The maker tries the draft version by choosing a sample file in the list *No file of your own? Try a sample file*. Pick the one that shows the change.
+
+If none does, add one, so the maker never has to look for a file on their computer:
+
+- In `measurements/sample_data.py`, write a generator that starts from the generated readings, as the others do, takes the same `seed` and `rows`, and changes only what shows the change, such as three empty rows at the end.
+- Add it to `SAMPLES` with a short file name that says what it shows, such as `empty-rows-at-end.csv`. The app lists it with the others. Add a row for it to the table of sample files in `README.md`.
+- Do not change the existing sample files: every session uses the same ones.
+- Commit it as a step of its own and tell the maker that the list has a new sample file to try the change with. It goes to GitHub with the change, like the rest of the tool.
+
+Do not make practice files anywhere else, such as in `drafts/` or the Downloads folder: a maker cannot find them, and the agent app may not let you write outside the project folder.
+
+## 2. Run the checks
 
 ```sh
 uv run --locked pytest
@@ -17,11 +30,11 @@ uv run --locked pytest
 
 This is the same command GitHub runs.
 
-- All pass: go to step 2.
+- All pass: go to step 3.
 - One fails: read what behaviour the failing check names, fix your change, and run the checks again.
 - If you are stuck (see `AGENTS.md`), **stop here and do not push**: without a push there is no draft version. Tell the maker in plain language what does not work yet and what you tried. They can ask for help.
 
-## 2. Commit and push the draft branch
+## 3. Commit and push the draft branch
 
 Make sure you are on a `draft/<short-name>` branch, with a short name for the change in lowercase words joined by hyphens, such as `filter-by-date`. Create it if you are not.
 
@@ -34,7 +47,7 @@ git push -u origin draft/<short-name>
 
 GitHub runs the checks again on the pushed branch. If the push fails, tell the maker in plain language and stop.
 
-## 3. Write the summary
+## 4. Write the summary
 
 Write the summary twice, with the same content, in `drafts/<short-name>/` (this folder is not committed):
 
@@ -47,7 +60,7 @@ The summary has three short parts, without jargon or code:
 2. **Checks:** that all checks pass, without the number. Name what the checks do not cover, such as how something looks or feels in the browser.
 3. **How to try it:** concrete steps in the app. For each part of the page the maker uses, say where it is and what it is called on the page, such as "in the list *No file of your own? Try a sample file*, choose `missing-values.csv`, then look at the column *Missing* in the table *Summary per measurement*". Write dates the way a maker reads them, such as 2 January 2026, not 2026-01-02. End with one line for when the page does not load, such as "If the page does not load, tell me and I will start the app again."
 
-## 4. Start the app
+## 5. Start the app
 
 ```sh
 uv run streamlit run app.py --server.headless true
@@ -63,15 +76,15 @@ It ends without output when the page answers.
 
 If it ends with an error, start the app once more and check again. If it still does not answer, tell the maker in plain language that the app does not start yet, and stop here.
 
-## 5. Ask the maker to try it
+## 6. Ask the maker to try it
 
 Tell the maker what changed and how to try it, with the address of the app, as in the summary. Then ask them to try it and to tell you whether it does what they asked.
 
 Do not give the path of `summary.html` in the chat: your message already holds the same text. Give it only when the maker asks for a written copy.
 
-Stop here. Do not give the steps to release yet: a maker who gets both at once does not know which to do first. If the maker asks how to release it before trying it, say that trying it first is how they find out whether it does what they asked, and give step 6 if they still want to.
+Stop here. Do not give the steps to release yet: a maker who gets both at once does not know which to do first. If the maker asks how to release it before trying it, say that trying it first is how they find out whether it does what they asked, and give step 7 if they still want to.
 
-## 6. When the maker says it works: what to do next
+## 7. When the maker says it works: what to do next
 
 Only when the maker has tried the draft version and says it does what they asked.
 
