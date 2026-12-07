@@ -20,7 +20,7 @@ For each one that no sample file shows, add one, so the maker never has to look 
 - Do not change the existing sample files: every session uses the same ones.
 - Commit the new sample files as a step of their own and tell the maker that the list has new sample files to try the change with. They go to GitHub with the change, like the rest of the tool.
 
-Do not make practice files anywhere else, such as in `drafts/` or the Downloads folder: a maker cannot find them, and the agent app may not let you write outside the project folder.
+Do not make practice files outside the list of sample files, such as a CSV file in the project folder or the Downloads folder: a maker cannot find them in the app, and the agent app may not let you write outside the project folder. The summary in step 4 is not a practice file.
 
 ## 2. Run the checks
 
