@@ -9,16 +9,16 @@ A draft version is: a pushed `draft/<short-name>` branch on which the checks pas
 
 Follow these steps in order. Tell the maker in one sentence what you are doing at each step.
 
-## 1. Choose the sample file that shows the change
+## 1. Choose the sample files that show the change
 
-The maker tries the draft version by choosing a sample file in the list *No file of your own? Try a sample file*. Pick the one that shows the change.
+The maker tries the draft version by choosing a sample file in the list *No file of your own? Try a sample file*. List what the maker should see change, and pick a sample file for each. A change can have more than one: a fix that skips empty rows at the end of a file can also bring back the message for a reading without a time. The maker sees both only with a sample file for each.
 
-If none does, add one, so the maker never has to look for a file on their computer:
+For each one that no sample file shows, add one, so the maker never has to look for a file on their computer:
 
 - In `measurements/sample_data.py`, write a generator that starts from the generated readings, as the others do, takes the same `seed` and `rows`, and changes only what shows the change, such as three empty rows at the end.
 - Add it to `SAMPLES` with a short file name that says what it shows, such as `empty-rows-at-end.csv`. The app lists it with the others. Add a row for it to the table of sample files in `README.md`.
 - Do not change the existing sample files: every session uses the same ones.
-- Commit it as a step of its own and tell the maker that the list has a new sample file to try the change with. It goes to GitHub with the change, like the rest of the tool.
+- Commit the new sample files as a step of their own and tell the maker that the list has new sample files to try the change with. They go to GitHub with the change, like the rest of the tool.
 
 Do not make practice files anywhere else, such as in `drafts/` or the Downloads folder: a maker cannot find them, and the agent app may not let you write outside the project folder.
 
