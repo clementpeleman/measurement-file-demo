@@ -78,9 +78,11 @@ If it ends with an error, start the app once more and check again. If it still d
 
 ## 6. Ask the maker to try it
 
-Tell the maker what changed and how to try it, with the address of the app, as in the summary. Say with the address that it opens their changed copy of the tool, which works only on this computer and only while the app runs. Then ask them to try it and to tell you whether it does what they asked. End with one line: after trying it there is one more step to hand the change to the researcher, and until then the tool everyone uses stays as it is. Do not give that step yet.
+Tell the maker what changed and how to try it, with the address of the app, as in the summary. Say with the address that it opens their changed copy of the tool, which works only on this computer and only while the app runs. In the chat, give only the first steps of the summary, the ones that show what the maker asked for, with their numbers. Leave the steps under "If you want to check more" out of the chat, and say in one line that there are more steps to check, which you give when the maker asks.
 
-Do not give the path of `summary.html` in the chat: your message already holds the same text. Give it only when the maker asks for a written copy.
+Then ask them to try it and to tell you whether it does what they asked. Only after that question, name a limit of the change the maker should know, in one sentence, such as a case it does not cover yet. Offer to do more only when the maker asks for it. End with one line: after trying it there is one more step to hand the change to the researcher, and until then the tool everyone uses stays as it is. Do not give that step yet.
+
+Do not give the path of `summary.html` in the chat. Give it only when the maker asks for a written copy.
 
 Stop here. Do not give the steps to release yet: a maker who gets both at once does not know which to do first. If the maker asks how to release it before trying it, say that trying it first is how they find out whether it does what they asked, and give step 7 if they still want to.
 
