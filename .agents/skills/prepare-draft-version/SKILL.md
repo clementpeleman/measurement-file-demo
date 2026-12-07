@@ -7,7 +7,7 @@ description: Prepare a draft version of a change so the maker can try it. Use wh
 
 A draft version is: a pushed `draft/<short-name>` branch on which the checks pass, a plain-language summary, and the running app to try. Only people release it: in the trials, the maker opens a pull request on GitHub and the researcher decides whether it is merged. You never open or merge one.
 
-Follow these steps in order. Tell the maker in one sentence what you are doing at each step.
+Follow these steps in order. They are for you: the maker does not see them. Do not name or number them in the chat, and do not announce what you will do next. Until step 6, tell the maker only what they will notice, as `AGENTS.md` asks, such as new sample files in the list. Step 6 is the one message that tells them the draft version is ready.
 
 ## 1. Choose the sample files that show the change
 
