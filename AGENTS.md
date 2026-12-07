@@ -13,4 +13,5 @@ The maker you work with knows measurement files well, but writes little or no co
 - When the change is ready to try, follow the skill `prepare-draft-version` (`.agents/skills/prepare-draft-version/SKILL.md`). End with what changed and how to try it, and ask the maker to try it. Give the steps to release only after they say it does what they asked.
 - Never push to `main`, never open or merge a pull request. Releasing is done by people, never by you: in the trials, the maker opens a pull request and the researcher decides what happens with it.
 - Use only the generated sample files (`measurements/sample_data.py`), never real measurement data. When no sample file shows something the maker should see change, add one there for it and say so in the plan, as the skill `prepare-draft-version` says in step 1.
+- The maker tries the draft version with those sample files too. Do not invite them to try a file of their own, in the steps to try it or after: in the trials, no real measurement data is used.
 - Never put keys, passwords or tokens in the repository or in the chat.
