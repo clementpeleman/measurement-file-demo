@@ -1,6 +1,6 @@
 ---
 name: prepare-draft-version
-description: Prepare a draft version of a change so the maker can try it. Use when a change is ready to try, or when the maker asks to see, try or share their change. Runs the checks, pushes a draft/<short-name> branch, writes a plain-language summary and starts the app. Never releases.
+description: Prepare a draft version of a change so the maker can try it. Use when a change is ready to try, or when the maker asks to see, try or share their change. Runs the checks, pushes a draft/<short-name> branch, writes a plain-language summary, starts the app and asks the maker to try it. Gives the steps to release only after the maker says it works. Never releases.
 ---
 
 # Prepare a draft version
@@ -59,13 +59,21 @@ Run it in the background. Read the address it prints, usually http://localhost:8
 curl -sf --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:<port>
 ```
 
-It ends without output when the page answers. Then give the maker the address.
+It ends without output when the page answers.
 
 If it ends with an error, start the app once more and check again. If it still does not answer, tell the maker in plain language that the app does not start yet, and stop here.
 
+## 5. Ask the maker to try it
+
+Tell the maker what changed and how to try it, with the address of the app, as in the summary. Then ask them to try it and to tell you whether it does what they asked.
+
 Do not give the path of `summary.html` in the chat: your message already holds the same text. Give it only when the maker asks for a written copy.
 
-## 5. Tell the maker what to do next
+Stop here. Do not give the steps to release yet: a maker who gets both at once does not know which to do first. If the maker asks how to release it before trying it, say that trying it first is how they find out whether it does what they asked, and give step 6 if they still want to.
+
+## 6. When the maker says it works: what to do next
+
+Only when the maker has tried the draft version and says it does what they asked.
 
 The draft version is not released. Releasing puts the change into the tool everyone uses. In the trials, the maker starts it by opening a pull request on GitHub, and the researcher decides whether it is merged. You never open or merge a pull request.
 
@@ -75,7 +83,6 @@ Give the maker this link, with the owner and name of the repository on GitHub an
 https://github.com/<owner>/<repository>/compare/main...draft/<short-name>?expand=1
 ```
 
-Then tell them, in plain words:
+Then tell them, in plain words, to open the link, click **Create pull request**, and wait until GitHub shows that all checks have passed (a green tick). Then they tell the researcher that the change is ready. They do not merge it: the researcher decides.
 
-- **If it does what they asked:** open the link, click **Create pull request**, and wait until GitHub shows that all checks have passed (a green tick). Then tell the researcher that the change is ready. Do not merge it: the researcher decides.
-- **If something is not right:** tell you, the agent, what they expected and what they saw. You change the draft version and prepare it again.
+If the maker says something is not right, ask what they expected and what they saw. Change the draft version and prepare it again from step 1.
