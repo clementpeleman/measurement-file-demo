@@ -78,7 +78,7 @@ If it ends with an error, start the app once more and check again. If it still d
 
 ## 6. Ask the maker to try it
 
-Tell the maker what changed and how to try it, with the address of the app, as in the summary. Then ask them to try it and to tell you whether it does what they asked.
+Tell the maker what changed and how to try it, with the address of the app, as in the summary. Say with the address that it opens their changed copy of the tool, which works only on this computer and only while the app runs. Then ask them to try it and to tell you whether it does what they asked. End with one line: after trying it there is one more step to hand the change to the researcher, and until then the tool everyone uses stays as it is. Do not give that step yet.
 
 Do not give the path of `summary.html` in the chat: your message already holds the same text. Give it only when the maker asks for a written copy.
 
