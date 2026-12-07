@@ -58,7 +58,7 @@ The summary has three short parts, without jargon or code:
 
 1. **What changed:** what the maker will see differently, in a few sentences.
 2. **Checks:** that all checks pass, without the number. Name what the checks do not cover, such as how something looks or feels in the browser.
-3. **How to try it:** concrete steps in the app. For each part of the page the maker uses, say where it is and what it is called on the page, such as "in the list *No file of your own? Try a sample file*, choose `missing-values.csv`, then look at the column *Missing* in the table *Summary per measurement*". Write dates the way a maker reads them, such as 2 January 2026, not 2026-01-02. End with one line for when the page does not load, such as "If the page does not load, tell me and I will start the app again."
+3. **How to try it:** concrete steps in the app. For each part of the page the maker uses, say where it is and what it is called on the page, such as "in the list *No file of your own? Try a sample file*, choose `missing-values.csv`, then look at the column *Missing* in the table *Summary per measurement*". For each step, say what the maker should see. Where the change shows in numbers, give the numbers, such as "*Count* shows 44 and *Missing* 4 for each measurement". Do the same for a sample file that should look the same as before, so the maker can check that too. Take the numbers from the analysis of that sample file, not from memory or an estimate. Write dates the way a maker reads them, such as 2 January 2026, not 2026-01-02. End with one line for when the page does not load, such as "If the page does not load, tell me and I will start the app again."
 
 ## 5. Start the app
 
