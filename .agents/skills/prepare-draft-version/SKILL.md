@@ -57,7 +57,11 @@ Write the summary twice, with the same content, in `drafts/<short-name>/` (this 
 The summary has three short parts, without jargon or code:
 
 1. **What changed:** what the maker will see differently, in a few sentences.
-2. **Checks:** that all checks pass, without the number. Name what the checks do not cover, such as how something looks or feels in the browser.
+2. **Checks:** that all checks pass, without the number, and no more than the checks confirm. Read the checks that touch your change before you write this:
+   - When no check covers the value you changed, such as a setting the checks replace with their own, say so: "all checks pass" then only says that nothing else broke.
+   - For a check you added, say what it confirms and no more: if it confirms that <a part of the page> is shown, do not write that it shows <what the maker should see>.
+   - When the change fills in or estimates values, say which numbers on the page then include them, such as "<the numbers> include the filled-in values".
+   - Name what the checks do not cover, such as how something looks or feels in the browser.
 3. **How to try it:** concrete steps in the app, with sample files only: no step with a file of the maker's own (see `AGENTS.md`). For each part of the page the maker uses, say where it is and what it is called on the page, such as "in the list *No file of your own? Try a sample file*, choose `missing-values.csv`, then look at the column *Missing* in the table *Summary per measurement*". For each step, say what the maker should see. Where the change shows in numbers, give the numbers, such as "*Count* shows 44 and *Missing* 4 for each measurement". Put first the one to three steps that show what the maker asked for, each with the number that shows it, such as "*Count* shows 24 instead of 48": a maker checks those few and skips the rest. After them, under "If you want to check more", the other steps, such as a sample file that should look the same as before, with its numbers too. Take the numbers from the analysis of that sample file, not from memory or an estimate. Write dates the way a maker reads them, such as 2 January 2026, not 2026-01-02. End with one line for when the page does not load, such as "If the page does not load, tell me and I will start the app again."
 
 ## 5. Start the app
