@@ -86,6 +86,8 @@ Tell the maker what changed and how to try it, with the address of the app, as i
 
 Then ask them to try it and to tell you whether it does what they asked. Only after that question, name a limit of the change the maker should know, in one sentence, such as a case it does not cover yet. Offer to do more only when the maker asks for it. End with one line: after trying it there is one more step to hand the change to the researcher, and until then the tool everyone uses stays as it is. Do not give that step yet.
 
+For a fix, start the message with one sentence on what was wrong, in the maker's words, even when the plan already said it. In the line at the end, say that the tool everyone uses keeps the bug until the researcher adds the fix. When someone else reported the bug, give a sentence the maker can send them, such as "<what was wrong> is fixed in a draft; until the researcher adds it, <what not to trust yet>."
+
 Do not give the path of `summary.html` in the chat. Give it only when the maker asks for a written copy.
 
 Stop here. Do not give the steps to release yet: a maker who gets both at once does not know which to do first. If the maker asks how to release it before trying it, say that trying it first is how they find out whether it does what they asked, and give step 7 if they still want to.
